@@ -1,4 +1,4 @@
-name: platform-team-administration
+name: platform-team-admin
 description: >
   Creates GitHub repositories and manages organization membership from
   config/platform_team_values.yaml.
