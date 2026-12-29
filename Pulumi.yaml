@@ -1,5 +1,7 @@
 name: platform-team-administration
-description: A minimal Python Pulumi program
+description: >
+  Creates GitHub repositories and manages organization membership from
+  config/platform_team_values.yaml.
 runtime:
   name: python
   options:
