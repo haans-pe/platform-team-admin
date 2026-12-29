@@ -224,7 +224,7 @@ wheels = [
 ]
 
 [[package]]
-name = "platform-team-administration"
+name = "platform-team-admin"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
