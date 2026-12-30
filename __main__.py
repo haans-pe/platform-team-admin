@@ -68,13 +68,13 @@ for repo_def in data.get("github_repositories") or []:
         name=repo_name,
         description=repo_description,
         visibility=visibility,
-        # Delete protection: prevents `pulumi destroy` from removing repositories.
-        # Remove this flag only when intentionally decommissioning a repo.
         allow_auto_merge=False,
         delete_branch_on_merge=False,
         opts=ResourceOptions(
             provider=github_provider,
-            protect=True,  # prevents accidental deletion via pulumi destroy
+            # Delete protection: prevents Pulumi from removing the repository.
+            # Remove this flag only when intentionally decommissioning a repo.
+            protect=True,
         ),
     )
     repositories[repo_name] = repo
