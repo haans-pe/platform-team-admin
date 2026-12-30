@@ -6,10 +6,10 @@
 #
 # Usage:
 #   Edit this file to add repositories or team members, then run:
-#     pulumi up
+#     scripts/pulumi.sh up
 #   in the project root to apply changes.
 #
-# Referenced by: pulumi_repo_create.py / __main__.py
+# Referenced by: __main__.py
 # =============================================================================
 
 # ── GitHub Repositories ────────────────────────────────────────────────────────

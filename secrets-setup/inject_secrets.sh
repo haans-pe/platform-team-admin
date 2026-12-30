@@ -4,16 +4,15 @@
 # =============================================================================
 # Loops through all *.json files in the secrets-setup/ directory and creates
 # or updates matching items in your Bitwarden vault. Run this once during
-# Chapter 1 setup to populate the vault with all secrets needed by the book.
+# setup, and again after changing a token in one of the JSON files.
 #
 # Usage:
-#   cd Ch1/code/secrets-setup
-#   chmod +x inject_secrets.sh
+#   cd secrets-setup
 #   ./inject_secrets.sh
 #
 # Prerequisites:
 #   - Bitwarden CLI installed: npm install -g @bitwarden/cli
-#   - .env file present one level up (Ch1/code/.env) with:
+#   - .env file present in the project root, one level up, with:
 #       BW_CLIENTID=your_client_id
 #       BW_CLIENTSECRET=your_client_secret
 #       BW_PASSWORD=your_master_password
@@ -26,6 +25,7 @@
 #      - If the item already exists: update it
 #      - If it does not exist: create it
 #   4. Syncs the vault to the cloud and locks it
+#   5. Exits with status 1 if any file could not be stored
 # =============================================================================
 
 set -euo pipefail
@@ -40,8 +40,8 @@ NC='\033[0m'
 ENV_FILE="../.env"
 if [ ! -f "$ENV_FILE" ]; then
     echo -e "${RED}Error: .env file not found at $ENV_FILE${NC}"
-    echo "Copy .env_example to .env and fill in your Bitwarden credentials:"
-    echo "  cp ../env_example ../.env"
+    echo "Copy .env-example to .env and fill in your Bitwarden credentials:"
+    echo "  cp ../.env-example ../.env"
     exit 1
 fi
 
@@ -89,6 +89,8 @@ fi
 echo "Processing secret files..."
 echo ""
 
+failed=0
+
 for json_file in *.json; do
     echo "  Processing: $json_file"
 
@@ -97,6 +99,7 @@ for json_file in *.json; do
 
     if [ "$item_name" = "null" ] || [ -z "$item_name" ]; then
         echo -e "  ${YELLOW}  ⚠ Skipping $json_file: missing 'name' field${NC}"
+        failed=$((failed + 1))
         continue
     fi
 
@@ -108,18 +111,20 @@ for json_file in *.json; do
         echo -e "  ${YELLOW}  ⟳ '$item_name' exists — updating...${NC}"
         item_id=$(echo "$existing_item" | jq -r '.id')
         if jq '.' "$json_file" | bw encode | \
-           bw edit item "$item_id" --session "$BW_SESSION" > /dev/null 2>&1; then
+           bw edit item "$item_id" --session "$BW_SESSION" > /dev/null; then
             echo -e "  ${GREEN}  ✓ '$item_name' updated${NC}"
         else
             echo -e "  ${RED}  ✗ '$item_name' update failed${NC}"
+            failed=$((failed + 1))
         fi
     else
         echo -e "  ${YELLOW}  + '$item_name' not found — creating...${NC}"
         if jq '.' "$json_file" | bw encode | \
-           bw create item --session "$BW_SESSION" > /dev/null 2>&1; then
+           bw create item --session "$BW_SESSION" > /dev/null; then
             echo -e "  ${GREEN}  ✓ '$item_name' created${NC}"
         else
             echo -e "  ${RED}  ✗ '$item_name' creation failed${NC}"
+            failed=$((failed + 1))
         fi
     fi
 done
@@ -131,4 +136,10 @@ bw sync --session "$BW_SESSION"
 echo -e "${YELLOW}Locking vault...${NC}"
 bw lock
 echo ""
+
+if [ "$failed" -gt 0 ]; then
+    echo -e "${RED}Error: $failed secret file(s) were not stored. See the messages above.${NC}" >&2
+    exit 1
+fi
+
 echo -e "${GREEN}Done. Log in to bitwarden.com to verify your secrets are populated.${NC}"
