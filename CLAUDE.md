@@ -35,7 +35,9 @@ Credentials flow from Bitwarden through `scripts/pulumi.sh` into `GITHUB_TOKEN`,
 ## Things to know before changing resources
 
 - Pulumi resource names are derived from the repository name or GitHub username. Changing a name in the YAML makes Pulumi plan a replacement, not a rename.
-- Repositories have `protect=True`. Removing one from the YAML makes `up` fail until it is unprotected. Members and branch protection are not protected: removing a member from the YAML removes that person from the organization.
+- Every GitHub resource (repository, branch protection, membership) has `protect=True`; set it on new ones too. Removing or renaming an entry in the YAML makes `up` fail until the resource is unprotected in the state. `docs/delete-protected-resources.md` has the procedure.
+- `destroy` checks the `protect` flag saved in the state, not the code, so a change to it only takes effect after `up`. Never use `--ignore-protect`, `--exclude-protected` or `state unprotect` unless the user asks for it.
+- Repositories have `archive_on_destroy=True`: once unprotected, deleting one through Pulumi archives it on GitHub, and the name stays in use.
 - Keep `visibility: public`. The organization is on the GitHub Free plan, where branch protection is not available for private repositories. The code defaults to `private` when the field is missing, so always set it.
 - `github-role: admin` makes someone an organization owner. The existing owner account cannot be managed here.
 - `required_approving_review_count=0` is deliberate: a pull request is required, but a sole maintainer cannot approve their own.

@@ -11,7 +11,11 @@ Creates and manages:
 Usage:
     scripts/pulumi.sh preview    # dry-run: shows what would be created/changed
     scripts/pulumi.sh up         # apply: create repositories and memberships
-    scripts/pulumi.sh destroy    # tear down (repositories are delete-protected by default)
+
+Delete protection:
+    Every GitHub resource has protect=True, so `destroy` is refused, and so is an
+    `up` that would delete one. To delete something on purpose, follow
+    docs/delete-protected-resources.md.
 
 Prerequisites:
     uv sync                              # install dependencies
@@ -70,10 +74,13 @@ for repo_def in data.get("github_repositories") or []:
         visibility=visibility,
         allow_auto_merge=False,
         delete_branch_on_merge=False,
+        # Safety net: if the delete protection below is bypassed or lifted, the
+        # repository is archived on GitHub instead of deleted.
+        archive_on_destroy=True,
         opts=ResourceOptions(
             provider=github_provider,
             # Delete protection: prevents Pulumi from removing the repository.
-            # Remove this flag only when intentionally decommissioning a repo.
+            # To decommission one, see docs/delete-protected-resources.md.
             protect=True,
         ),
     )
@@ -100,6 +107,8 @@ for repo_def in data.get("github_repositories") or []:
         opts=ResourceOptions(
             provider=github_provider,
             depends_on=[repo],
+            # Delete protection: main must not silently lose its rules.
+            protect=True,
         ),
     )
 
@@ -122,7 +131,12 @@ for member_def in data.get("github_organization_members") or []:
         f"github-membership-{username}",
         username=username,
         role=role,
-        opts=ResourceOptions(provider=github_provider),
+        opts=ResourceOptions(
+            provider=github_provider,
+            # Delete protection: deleting this resource removes the person from
+            # the organization. To offboard, see docs/delete-protected-resources.md.
+            protect=True,
+        ),
     )
 
     pulumi.log.info(f"Managing GitHub membership: {username} ({role})")
