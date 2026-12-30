@@ -9,6 +9,9 @@
 #     scripts/pulumi.sh up
 #   in the project root to apply changes.
 #
+#   Removing or renaming an entry makes `up` fail, because every resource is
+#   delete-protected. See docs/delete-protected-resources.md.
+#
 # Referenced by: __main__.py
 # =============================================================================
 
