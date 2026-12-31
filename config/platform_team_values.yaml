@@ -66,10 +66,10 @@ github_repositories:
 # Create a separate GitHub account to test team member onboarding (see Chapter 1,
 # "Automating Platform Team Onboarding").
 # ------------------------------------------------------------------------------
-#github_organization_members:
-#  - name: Team Member
-#    github-role: admin
-#    github-username: team_member
+github_organization_members:
+  - name: John Doe
+    github-role: member
+    github-username: haanspe
 
 # Add additional team members here as the platform team grows.
 # Example:
