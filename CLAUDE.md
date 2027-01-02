@@ -10,6 +10,7 @@ A Pulumi (Python) program that manages a GitHub organization: repositories, bran
 
 ```bash
 uv sync                        # install dependencies into .venv (Python >= 3.13)
+uv run pre-commit install      # once per clone: install the commit message hook
 scripts/pulumi.sh preview      # dry run
 scripts/pulumi.sh up           # apply, after confirmation
 scripts/pulumi.sh stack ls     # any other Pulumi command works the same way
@@ -46,6 +47,11 @@ Credentials flow from Bitwarden through `scripts/pulumi.sh` into `GITHUB_TOKEN`,
 ## Git workflow
 
 Branch protection on `main` applies to admins too: changes need a pull request and signed commits.
+
+Commit messages follow Conventional Commits: `type(scope): message` or `type: message`, with `!` before the colon for a breaking change.
+
+- Types: `build`, `chore`, `ci`, `docs`, `feat`, `fix`, `perf`, `refactor`, `revert`, `style`, `test`. The scope is optional: lowercase letters, numbers and hyphens.
+- `scripts/check-commit-message.sh` checks this as a `commit-msg` hook, installed by pre-commit. Do not bypass it with `--no-verify`. If you change the pattern, update `docs/commit-conventions.md` too.
 
 ## Secrets
 
